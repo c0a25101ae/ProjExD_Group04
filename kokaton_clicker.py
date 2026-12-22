@@ -28,11 +28,52 @@ GAMES = [
 ]
 
 
+# 迷路の設定
+BLOCK_SIZE = 40  # ブロックの大きさ
+
+MAZE_MAP = [
+    "##############",
+    "#.....##.....#",
+    "#.###.##.###.#",
+    "#............#",
+    "###.#.##.#.###",
+    "#...#....#...#",
+    "#.###.##.###.#",
+    "#...#....#...#",
+    "###.#.##.#.###",
+    "#............#",
+    "#.###.##.###.#",
+    "#.....##.....#",
+    "##############",
+]
+
+
 def load_bird():
     """こうかとん画像を指定サイズに収まるように読み込む"""
     image = pygame.image.load(FIG_DIR / "koukaton.png").convert_alpha()
     rect = image.get_rect().fit(pygame.Rect((0, 0), BIRD_SIZE))
     return pygame.transform.smoothscale(image, rect.size)
+
+
+def create_maze() -> pygame.Surface:
+    """
+    迷路のマップを作成する
+    引数：なし
+    戻り値：迷路のSurface
+    """
+    maze = pygame.Surface(FIELD_RECT.size, pygame.SRCALPHA)
+
+    # 岩の画像の読み込み
+    rock = pygame.image.load(FIG_DIR / "rock.png").convert_alpha()
+    rock = pygame.transform.smoothscale(rock, (BLOCK_SIZE, BLOCK_SIZE))
+
+    # マップに従って岩を配置する
+    for y, row in enumerate(MAZE_MAP):
+        for x, tile in enumerate(row):
+            if tile == "#":
+                maze.blit(rock, (x * BLOCK_SIZE, y * BLOCK_SIZE))
+
+    return maze
 
 
 def main():
@@ -54,6 +95,9 @@ def main():
     field = pygame.Surface(FIELD_RECT.size)
     field_bg = pygame.image.load(FIG_DIR / "field.jpg").convert()
     field_bg = pygame.transform.scale(field_bg, FIELD_RECT.size)
+
+    # 迷路の作成
+    maze = create_maze()
 
     # 追加機能選択ボタンの作成
     buttons = [
@@ -115,7 +159,7 @@ def main():
             pass  # 追加機能2
 
         elif selected_game == 2:
-            pass  # 追加機能3
+            field.blit(maze, (0, 0))
 
         elif selected_game == 3:
             pass  # 追加機能4
